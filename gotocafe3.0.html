@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go to Cafe 构图·日咖夜酒 | 城市里的小型社交空间</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- AOS Animation Library -->
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#F8F4E3',
+                        warmBlack: '#2D2A24',
+                        mistGold: '#D4AF37',
+                        stoneBlue: '#7A93AC',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    height: {
+                        '128': '32rem',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .text-shadow-sm {
+                text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            }
+            .bg-blur {
+                backdrop-filter: blur(8px);
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .image-grayscale {
+                filter: grayscale(100%);
+                transition: filter 0.3s ease;
+            }
+            .image-grayscale:hover {
+                filter: grayscale(0%);
+            }
+            .hover-scale {
+                transition: transform 0.3s ease;
+            }
+            .hover-scale:hover {
+                transform: scale(1.03);
+            }
+            .menu-card {
+                transition: all 0.3s ease;
+            }
+            .menu-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+        }
+    </style>
+    <style>
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4AF37;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b39030;
+        }
+        
+        /* 页面过渡动画 */
+        .page-transition {
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .page-enter {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .page-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 日夜切换效果 */
+        .day-night-slider {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 500px;
+        }
+        .day-night-slider .slider-container {
+            display: flex;
+            width: 200%;
+            height: 100%;
+            transition: transform 0.5s ease;
+        }
+        .day-night-slider .slider-container.slide-right {
+            transform: translateX(-50%);
+        }
+        .day-night-slider .slider-image {
+            width: 50%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+        }
+        .slider-handle {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            background: white;
+            cursor: ew-resize;
+            z-index: 10;
+            transform: translateX(-50%);
+        }
+        .slider-handle::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .slider-handle::after {
+            content: '⟷';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #2D2A24;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        /* 全局悬浮按钮 */
+        .floating-buttons {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .floating-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .floating-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        .floating-button.wechat {
+            background: #07C160;
+        }
+        .floating-button.map {
+            background: #1AAD19;
+        }
+        
+        /* 照片墙瀑布流 */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            grid-gap: 15px;
+            grid-auto-flow: dense;
+        }
+        .photo-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .photo-item:hover img {
+            transform: scale(1.05);
+        }
+        .photo-item.tall {
+            grid-row: span 2;
+        }
+        .photo-item.wide {
+            grid-column: span 2;
+        }
+        
+        /* 活动卡片 */
+        .event-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .event-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .event-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .event-card:hover img {
+            transform: scale(1.05);
+        }
+        .event-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+            padding: 20px;
+            color: white;
+            transform: translateY(60px);
+            transition: transform 0.3s ease;
+        }
+        .event-card:hover .event-overlay {
+            transform: translateY(0);
+        }
+        .event-date {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(212, 175, 55, 0.9);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        /* 菜单卡片 */
+        .menu-scroll {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            gap: 20px;
+            padding: 20px 0;
+        }
+        .menu-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .menu-item {
+            scroll-snap-align: start;
+            min-width: 280px;
+            max-width: 280px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        .menu-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            overflow: auto;
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            position: relative;
+            background: white;
+            margin: 10% auto;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 12px;
+            overflow: hidden;
+            animation: modalFadeIn 0.3s ease;
+        }
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-cream text-warmBlack font-sans">
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-transparent transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#home" class="text-2xl font-bold text-white text-shadow">Go to Cafe 构图·日咖夜酒</a>
+            <div class="hidden md:flex space-x-8">
+                <a href="#home" class="text-white hover:text-mistGold transition-colors">首页</a>
+                <a href="#events" class="text-white hover:text-mistGold transition-colors">活动</a>
+                <a href="#space" class="text-white hover:text-mistGold transition-colors">空间</a>
+                <a href="#menu" class="text-white hover:text-mistGold transition-colors">菜单</a>
+                <a href="#contact" class="text-white hover:text-mistGold transition-colors">联系我们</a>
+            </div>
+            <button class="md:hidden text-white text-2xl" id="mobile-menu-button">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        <!-- 移动端菜单 -->
+        <div class="md:hidden bg-warmBlack bg-opacity-95 hidden absolute top-full left-0 right-0 py-4 px-4" id="mobile-menu">
+            <div class="flex flex-col space-y-4">
+                <a href="#home" class="text-white hover:text-mistGold transition-colors py-2">首页</a>
+                <a href="#events" class="text-white hover:text-mistGold transition-colors py-2">活动</a>
+                <a href="#space" class="text-white hover:text-mistGold transition-colors py-2">空间</a>
+                <a href="#menu" class="text-white hover:text-mistGold transition-colors py-2">菜单</a>
+                <a href="#contact" class="text-white hover:text-mistGold transition-colors py-2">联系我们</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 全局悬浮按钮 -->
+    <div class="floating-buttons">
+        <div class="floating-button wechat" onclick="openWechatModal()">
+            <i class="fa fa-weixin"></i>
+        </div>
+        <div class="floating-button map" onclick="openMap()">
+            <i class="fa fa-map-marker"></i>
+        </div>
+    </div>
+
+    <!-- 微信二维码模态框 -->
+    <div class="modal" id="wechat-modal">
+        <div class="modal-content bg-white p-8 text-center">
+            <span class="modal-close">&times;</span>
+            <h3 class="text-2xl font-bold mb-4">加入我们的社群</h3>
+            <p class="mb-6">扫描下方二维码添加微信，获取最新活动信息</p>
+            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/42d227ba7a2b43de8f5b3a85c5e76f90~tplv-a9rns2rl98-image.image?rcl=20251124120746DEC10534C28AE6C4E530&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766549302&x-signature=dwazRbznP9Gn%2BwqG%2BLrzptQ9ASo%3D" alt="微信二维码" class="w-64 mx-auto">
+        </div>
+    </div>
+    
+    <!-- 地图选择模态框 -->
+    <div class="modal" id="map-modal">
+        <div class="modal-content bg-white p-8 text-center">
+            <span class="modal-close">&times;</span>
+            <h3 class="text-2xl font-bold mb-4">选择导航地图</h3>
+            <p class="mb-6">请选择您偏好的地图应用导航到店</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <button onclick="openMapApp('amap')" class="bg-white border-2 border-mistGold rounded-lg p-6 hover:bg-mistGold hover:text-white transition-all flex flex-col items-center">
+                    <i class="fa fa-map-marker text-4xl mb-4 text-mistGold"></i>
+                    <span class="font-bold">高德地图</span>
+                </button>
+                <button onclick="openMapApp('baidu')" class="bg-white border-2 border-mistGold rounded-lg p-6 hover:bg-mistGold hover:text-white transition-all flex flex-col items-center">
+                    <i class="fa fa-map text-4xl mb-4 text-mistGold"></i>
+                    <span class="font-bold">百度地图</span>
+                </button>
+                <button onclick="openMapApp('tencent')" class="bg-white border-2 border-mistGold rounded-lg p-6 hover:bg-mistGold hover:text-white transition-all flex flex-col items-center">
+                    <i class="fa fa-location-arrow text-4xl mb-4 text-mistGold"></i>
+                    <span class="font-bold">腾讯地图</span>
+                </button>
+            </div>
+            <div class="mt-8">
+                <p class="text-gray-600 mb-2">地址：北京市朝阳区建国路88号</p>
+                <p class="text-gray-600">Go to Cafe 构图·日咖夜酒</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 首页 Hero Section -->
+    <section id="home" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <div class="relative h-full w-full">
+                <img src="https://p26-doubao-search-sign.byteimg.com/labis/image/54a2812d7bf50e440dfff985f22108d2~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=XhxEhaN7vQJkLmjCoNEnDfLEvqs%3D" alt="咖啡馆白天场景" class="absolute inset-0 w-full h-full object-cover" id="hero-image">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30"></div>
+            </div>
+        </div>
+        <div class="container mx-auto px-4 z-10 text-center" data-aos="fade-up">
+            <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 text-shadow">白天咖啡 · 夜晚酒精</h1>
+            <p class="text-xl md:text-2xl text-white mb-12 max-w-2xl mx-auto text-shadow-sm">一个城市里的小型社交空间</p>
+            <div class="flex flex-col md:flex-row justify-center gap-4">
+                <button onclick="openWechatModal()" class="bg-mistGold hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 hover:shadow-lg">
+                    加入社群
+                </button>
+                <button onclick="openMap()" class="bg-stoneBlue hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 hover:shadow-lg">
+                    导航到店
+                </button>
+            </div>
+        </div>
+        <div class="absolute bottom-10 left-0 right-0 text-center">
+            <a href="#events" class="text-white animate-bounce inline-block">
+                <i class="fa fa-angle-down text-3xl"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 本周活动 -->
+    <section id="events" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold mb-12 text-center" data-aos="fade-up">本周活动</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 活动1 -->
+                <div class="event-card" data-aos="fade-up" data-aos-delay="100">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/6c112cf7169b4d4cad85551417b2b574~tplv-a9rns2rl98-image.image?rcl=20251124120746DEC10534C28AE6C4E530&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766549303&x-signature=ZX3A%2BxYQxhEymD0LfB8p6Q4hVlM%3D" alt="音乐夜">
+                    <div class="event-date">7月25日 20:00</div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">音乐夜</h3>
+                        <p class="text-gray-600 mb-4">享受现场音乐表演，与朋友共度美好夜晚</p>
+                        <button onclick="openWechatModal()" class="bg-mistGold hover:bg-opacity-90 text-white font-bold py-2 px-6 rounded-full transition-all">
+                            报名参加
+                        </button>
+                    </div>
+                    <div class="event-overlay">
+                        <p class="text-sm">一场充满活力的现场音乐表演，邀请本地音乐人带来精彩演出。带上朋友，享受美食与音乐的完美结合。</p>
+                    </div>
+                </div>
+                
+                <!-- 活动2 -->
+                <div class="event-card" data-aos="fade-up" data-aos-delay="200">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/d9c2eb5da1764c069636eff88712a337~tplv-a9rns2rl98-image.image?rcl=20251124120746DEC10534C28AE6C4E530&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766549302&x-signature=RdN6u08zwpnqbRvnIy4M3VoGUvM%3D" alt="观影活动">
+                    <div class="event-date">7月26日 19:30</div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">观影活动</h3>
+                        <p class="text-gray-600 mb-4">精选独立电影放映，提供舒适观影体验</p>
+                        <button onclick="openWechatModal()" class="bg-mistGold hover:bg-opacity-90 text-white font-bold py-2 px-6 rounded-full transition-all">
+                            报名参加
+                        </button>
+                    </div>
+                    <div class="event-overlay">
+                        <p class="text-sm">本周精选独立电影放映，提供舒适的观影环境和精选小食。电影结束后还有简短的讨论环节，与志同道合的朋友分享观影感受。</p>
+                    </div>
+                </div>
+                
+                <!-- 活动3 -->
+                <div class="event-card" data-aos="fade-up" data-aos-delay="300">
+                    <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1382860593330257925~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=s8%2FBiEs4LLc%2BiH%2FONr728hxrsi8%3D" alt="主题Cocktail夜">
+                    <div class="event-date">7月27日 21:00</div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">主题Cocktail夜</h3>
+                        <p class="text-gray-600 mb-4">特调鸡尾酒品鉴，探索不同风味组合</p>
+                        <button onclick="openWechatModal()" class="bg-mistGold hover:bg-opacity-90 text-white font-bold py-2 px-6 rounded-full transition-all">
+                            报名参加
+                        </button>
+                    </div>
+                    <div class="event-overlay">
+                        <p class="text-sm">由专业调酒师带来的主题鸡尾酒品鉴会，探索不同风味的组合与搭配。每位参与者可以品尝3款特调鸡尾酒，并学习简单的调酒技巧。</p>
+                    </div>
+                </div>
+                
+                <!-- 活动4 -->
+                <div class="event-card" data-aos="fade-up" data-aos-delay="400">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/4ecd94209fcb4158ad75cfdf9abb88a7~tplv-a9rns2rl98-image.image?rcl=20251124120746DEC10534C28AE6C4E530&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766549302&x-signature=%2B6f8Te0d5hBzl61BgrLDdgHMWPQ%3D" alt="手作工作坊">
+                    <div class="event-date">7月28日 14:00</div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">手作工作坊</h3>
+                        <p class="text-gray-600 mb-4">手工制作体验，创造独特的个性作品</p>
+                        <button onclick="openWechatModal()" class="bg-mistGold hover:bg-opacity-90 text-white font-bold py-2 px-6 rounded-full transition-all">
+                            报名参加
+                        </button>
+                    </div>
+                    <div class="event-overlay">
+                        <p class="text-sm">由专业手工老师指导的手作工作坊，学习简单而有趣的手工技巧，创造属于自己的独特作品。所有材料均由我们提供，适合各个年龄段参与。</p>
+                    </div>
+                </div>
+                
+                <!-- 活动5 -->
+                <div class="event-card" data-aos="fade-up" data-aos-delay="500">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/2243940779510071296~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=O8CnSgOa6fv7Lu2kLsUboZH20I4%3D" alt="小型LIVE">
+                    <div class="event-date">7月29日 20:30</div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">小型LIVE</h3>
+                        <p class="text-gray-600 mb-4">近距离接触音乐人，感受现场音乐魅力</p>
+                        <button onclick="openWechatModal()" class="bg-mistGold hover:bg-opacity-90 text-white font-bold py-2 px-6 rounded-full transition-all">
+                            报名参加
+                        </button>
+                    </div>
+                    <div class="event-overlay">
+                        <p class="text-sm">一场近距离的音乐表演，让你与音乐人零距离接触。我们邀请了本地优秀音乐人，带来原创作品和经典翻唱，打造沉浸式音乐体验。</p>
+                    </div>
+                </div>
+                
+                <!-- 活动6 -->
+                <div class="event-card" data-aos="fade-up" data-aos-delay="600">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/2098372887412736015~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=dYUEEvN9paTPNy514AV5vQ0mM4Q%3D" alt="周末派对">
+                    <div class="event-date">7月30日 21:00</div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">周末派对</h3>
+                        <p class="text-gray-600 mb-4">轻松愉快的周末聚会，认识新朋友</p>
+                        <button onclick="openWechatModal()" class="bg-mistGold hover:bg-opacity-90 text-white font-bold py-2 px-6 rounded-full transition-all">
+                            报名参加
+                        </button>
+                    </div>
+                    <div class="event-overlay">
+                        <p class="text-sm">周末来临，让我们一起放松身心，享受美好时光。我们准备了精选音乐、特调饮品和小食，欢迎带上朋友一起来认识新朋友，度过一个愉快的周末夜晚。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 空间照片墙 -->
+    <section id="gallery" class="py-20 bg-cream">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold mb-12 text-center" data-aos="fade-up">空间照片</h2>
+            <div class="photo-grid">
+                <div class="photo-item" data-aos="fade-up" data-aos-delay="100">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/image/54a2812d7bf50e440dfff985f22108d2~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=XhxEhaN7vQJkLmjCoNEnDfLEvqs%3D" alt="咖啡馆白天场景">
+                </div>
+                <div class="photo-item tall" data-aos="fade-up" data-aos-delay="200">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/ecom-shop-material/jpeg_m_d120ca7d7baf3a13ebf7d36a4ab45b1f_sx_521428_www800-800~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=6PbnPQg2mu2ddLHdGXkqg2CJvJk%3D" alt="酒吧夜晚氛围">
+                </div>
+                <div class="photo-item wide" data-aos="fade-up" data-aos-delay="300">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/image/afe1bfb4eef7492d92e6ec8417d85a3e~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=wSyO2zWr4CFZYis%2Bhs33QmU2ZPM%3D" alt="阳光咖啡馆">
+                </div>
+                <div class="photo-item" data-aos="fade-up" data-aos-delay="400">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/fff9028d9efc792cf541772ba487db98~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=eXHtbHg18LkQJJAWzmLD8n3N%2FjY%3D" alt="咖啡拉花">
+                </div>
+                <div class="photo-item" data-aos="fade-up" data-aos-delay="500">
+                    <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1382860593330257925~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=s8%2FBiEs4LLc%2BiH%2FONr728hxrsi8%3D" alt="特调鸡尾酒">
+                </div>
+                <div class="photo-item tall" data-aos="fade-up" data-aos-delay="600">
+                    <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1481564310503555079~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=DHp2SHBWIpLpwD6G1vRwEeXdp%2Fs%3D" alt="鸡尾酒特写">
+                </div>
+                <div class="photo-item wide" data-aos="fade-up" data-aos-delay="700">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/6c112cf7169b4d4cad85551417b2b574~tplv-a9rns2rl98-image.image?rcl=20251124120746DEC10534C28AE6C4E530&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766549303&x-signature=ZX3A%2BxYQxhEymD0LfB8p6Q4hVlM%3D" alt="音乐现场">
+                </div>
+                <div class="photo-item" data-aos="fade-up" data-aos-delay="800">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/70765e7bd4cb7f8b806ec6b239918292~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=KDVsQZfs%2BuTqGEkI%2Bdw0UyHAAi4%3D" alt="咖啡细节">
+                </div>
+                <div class="photo-item" data-aos="fade-up" data-aos-delay="900">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/d9c2eb5da1764c069636eff88712a337~tplv-a9rns2rl98-image.image?rcl=20251124120746DEC10534C28AE6C4E530&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766549302&x-signature=RdN6u08zwpnqbRvnIy4M3VoGUvM%3D" alt="观影活动">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 菜单展示 -->
+    <section id="menu" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold mb-12 text-center" data-aos="fade-up">精选菜单</h2>
+            
+            <!-- 咖啡菜单 -->
+            <div class="mb-16">
+                <h3 class="text-2xl font-bold mb-6 text-center" data-aos="fade-up">咖啡</h3>
+                <div class="menu-scroll">
+                    <div class="menu-item" data-aos="fade-up" data-aos-delay="100">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/labis/78149a1684aa871b0c7c1e7e114d87b0~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=bc6WjFGHpDm7jwcsb9FM94ZBYzA%3D" alt="拿铁">
+                        <div class="p-4">
+                            <h4 class="text-lg font-bold">经典拿铁</h4>
+                            <p class="text-gray-600 text-sm mt-2">浓郁的 espresso 搭配新鲜牛奶，口感丝滑</p>
+                            <p class="text-mistGold font-bold mt-2">¥32</p>
+                        </div>
+                    </div>
+                    <div class="menu-item" data-aos="fade-up" data-aos-delay="200">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/labis/3c069d3c71c939d561674f61973841ba~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=V8VAFTkFsRqaS6318bUZ8Cu%2Bp%2FY%3D" alt="卡布奇诺">
+                        <div class="p-4">
+                            <h4 class="text-lg font-bold">卡布奇诺</h4>
+                            <p class="text-gray-600 text-sm mt-2">适合冬天的暖甜味，带有细腻奶泡</p>
+                            <p class="text-mistGold font-bold mt-2">¥30</p>
+                        </div>
+                    </div>
+                    <div class="menu-item" data-aos="fade-up" data-aos-delay="300">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/labis/fff9028d9efc792cf541772ba487db98~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=eXHtbHg18LkQJJAWzmLD8n3N%2FjY%3D" alt="手冲咖啡">
+                        <div class="p-4">
+                            <h4 class="text-lg font-bold">埃塞俄比亚手冲</h4>
+                            <p class="text-gray-600 text-sm mt-2">花香果香浓郁，酸度明亮，回甘悠长</p>
+                            <p class="text-mistGold font-bold mt-2">¥42</p>
+                        </div>
+                    </div>
+                    <div class="menu-item" data-aos="fade-up" data-aos-delay="400">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/labis/70765e7bd4cb7f8b806ec6b239918292~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=KDVsQZfs%2BuTqGEkI%2Bdw0UyHAAi4%3D" alt="摩卡">
+                        <div class="p-4">
+                            <h4 class="text-lg font-bold">巧克力摩卡</h4>
+                            <p class="text-gray-600 text-sm mt-2">咖啡与巧克力的完美融合，甜蜜浓郁</p>
+                            <p class="text-mistGold font-bold mt-2">¥36</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 鸡尾酒菜单 -->
+            <div class="mb-16">
+                <h3 class="text-2xl font-bold mb-6 text-center" data-aos="fade-up">鸡尾酒</h3>
+                <div class="menu-scroll">
+                    <div class="menu-item" data-aos="fade-up" data-aos-delay="100">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1382860593330257925~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=s8%2FBiEs4LLc%2BiH%2FONr728hxrsi8%3D" alt="夏日特调">
+                        <div class="p-4">
+                            <h4 class="text-lg font-bold">夏日莓果</h4>
+                            <p class="text-gray-600 text-sm mt-2">微醺气泡感，夜间限定，清爽酸甜</p>
+                            <p class="text-mistGold font-bold mt-2">¥58</p>
+                        </div>
+                    </div>
+                    <div class="menu-item" data-aos="fade-up" data-aos-delay="200">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1382860593237852179~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=iMImgA32XFFaIy%2B%2FibmwcweDJdM%3D" alt="青柠莫吉托">
+                        <div class="p-4">
+                            <h4 class="text-lg font-bold">青柠莫吉托</h4>
+                            <p class="text-gray-600 text-sm mt-2">薄荷叶与青柠的完美结合，清新提神</p>
+                            <p class="text-mistGold font-bold mt-2">¥52</p>
+                        </div>
+                    </div>
+                    <div class="menu-item" data-aos="fade-up" data-aos-delay="300">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1481564310503555079~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=DHp2SHBWIpLpwD6G1vRwEeXdp%2Fs%3D" alt="欲望都市">
+                        <div class="p-4">
+                            <h4 class="text-lg font-bold">欲望都市</h4>
+                            <p class="text-gray-600 text-sm mt-2">今日特调，莓果风味，酸甜适中</p>
+                            <p class="text-mistGold font-bold mt-2">¥62</p>
+                        </div>
+                    </div>
+                    <div class="menu-item" data-aos="fade-up" data-aos-delay="400">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1382860610516680707~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=rjmZpAv5feI%2FxPb1TbhpRy4dbjU%3D" alt="古典鸡尾酒">
+                        <div class="p-4">
+                            <h4 class="text-lg font-bold">古典鸡尾酒</h4>
+                            <p class="text-gray-600 text-sm mt-2">经典配方，浓郁复杂，余味悠长</p>
+                            <p class="text-mistGold font-bold mt-2">¥68</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 甜品菜单 -->
+            <div>
+                <h3 class="text-2xl font-bold mb-6 text-center" data-aos="fade-up">甜品</h3>
+                <div class="menu-scroll">
+                    <div class="menu-item" data-aos="fade-up" data-aos-delay="100">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/labis/70765e7bd4cb7f8b806ec6b239918292~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=KDVsQZfs%2BuTqGEkI%2Bdw0UyHAAi4%3D" alt="提拉米苏">
+                        <div class="p-4">
+                            <h4 class="text-lg font-bold">经典提拉米苏</h4>
+                            <p class="text-gray-600 text-sm mt-2">咖啡酒香浓郁，口感层次丰富</p>
+                            <p class="text-mistGold font-bold mt-2">¥38</p>
+                        </div>
+                    </div>
+                    <div class="menu-item" data-aos="fade-up" data-aos-delay="200">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/labis/3c069d3c71c939d561674f61973841ba~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=V8VAFTkFsRqaS6318bUZ8Cu%2Bp%2FY%3D" alt="抹茶慕斯">
+                        <div class="p-4">
+                            <h4 class="text-lg font-bold">抹茶慕斯</h4>
+                            <p class="text-gray-600 text-sm mt-2">清新抹茶香，搭配红豆，甜而不腻</p>
+                            <p class="text-mistGold font-bold mt-2">¥36</p>
+                        </div>
+                    </div>
+                    <div class="menu-item" data-aos="fade-up" data-aos-delay="300">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/labis/78149a1684aa871b0c7c1e7e114d87b0~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=bc6WjFGHpDm7jwcsb9FM94ZBYzA%3D" alt="巧克力熔岩蛋糕">
+                        <div class="p-4">
+                            <h4 class="text-lg font-bold">巧克力熔岩蛋糕</h4>
+                            <p class="text-gray-600 text-sm mt-2">浓郁巧克力流心，搭配香草冰淇淋</p>
+                            <p class="text-mistGold font-bold mt-2">¥42</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <button class="bg-mistGold hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 hover:shadow-lg" data-aos="fade-up">
+                    查看完整菜单
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 空间介绍 -->
+    <section id="space" class="py-20 bg-warmBlack text-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold mb-12 text-center" data-aos="fade-up">关于我们</h2>
+            
+            <!-- 店铺理念 -->
+            <div class="max-w-2xl mx-auto mb-16 text-center" data-aos="fade-up">
+                <h3 class="text-2xl font-bold mb-6">店铺理念</h3>
+                <p class="text-lg leading-relaxed">
+                    我们想创造一个城市里的小小精神角落。<br>
+                    白天喝咖啡，晚上喝酒。<br>
+                    喜欢设计，也喜欢自由。
+                </p>
+            </div>
+            
+            <!-- 日夜对比组图 -->
+            <div class="mb-16" data-aos="fade-up">
+                <div class="day-night-slider">
+                    <div class="slider-container" id="slider-container">
+                        <div class="slider-image" style="background-image: url('https://p26-doubao-search-sign.byteimg.com/labis/image/54a2812d7bf50e440dfff985f22108d2~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=XhxEhaN7vQJkLmjCoNEnDfLEvqs%3D')"></div>
+                        <div class="slider-image" style="background-image: url('https://p11-doubao-search-sign.byteimg.com/ecom-shop-material/jpeg_m_d120ca7d7baf3a13ebf7d36a4ab45b1f_sx_521428_www800-800~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=6PbnPQg2mu2ddLHdGXkqg2CJvJk%3D')"></div>
+                    </div>
+                    <div class="slider-handle" id="slider-handle"></div>
+                </div>
+                <div class="flex justify-between mt-4 text-center">
+                    <div class="w-1/2">
+                        <h4 class="text-xl font-bold">白天咖啡</h4>
+                        <p class="text-gray-300">阳光、绿植、书香与咖啡香</p>
+                    </div>
+                    <div class="w-1/2">
+                        <h4 class="text-xl font-bold">夜晚酒精</h4>
+                        <p class="text-gray-300">灯光、音乐、鸡尾酒与社交</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 主理人一句话 -->
+            <div class="max-w-2xl mx-auto text-center" data-aos="fade-up">
+                <h3 class="text-2xl font-bold mb-6">主理人寄语</h3>
+                <p class="text-lg italic">
+                    "我们希望你在这里放松、认识朋友、找到自己的节奏。"
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 社交入口 -->
+    <section id="community" class="py-20 bg-cream">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden" data-aos="fade-up">
+                <div class="flex flex-col md:flex-row">
+                    <div class="md:w-1/2 p-8 flex flex-col justify-center">
+                        <h2 class="text-3xl font-bold mb-6">加入社群</h2>
+                        <p class="text-gray-600 mb-8">
+                            第一时间获得活动名额 & 限定单品<br>
+                            与志同道合的朋友一起分享生活的美好
+                        </p>
+                        <div class="flex flex-col space-y-4">
+                            <button onclick="openWechatModal()" class="bg-mistGold hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 hover:shadow-lg flex items-center justify-center">
+                                <i class="fa fa-weixin mr-2"></i> 加主理人微信
+                            </button>
+                            <div class="bg-gray-100 p-4 rounded-lg">
+                                <h4 class="font-bold mb-2">店铺公告</h4>
+                                <p class="text-sm text-gray-600">
+                                    7月新品上市：夏日限定水果系列饮品<br>
+                                    每周三会员日：所有饮品8折优惠
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 bg-stoneBlue flex items-center justify-center p-8">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/42d227ba7a2b43de8f5b3a85c5e76f90~tplv-a9rns2rl98-image.image?rcl=20251124120746DEC10534C28AE6C4E530&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766549302&x-signature=dwazRbznP9Gn%2BwqG%2BLrzptQ9ASo%3D" alt="微信二维码" class="w-64">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section id="contact" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold mb-12 text-center" data-aos="fade-up">联系我们</h2>
+            
+            <div class="max-w-6xl mx-auto">
+                <div class="flex flex-col md:flex-row gap-8">
+                    <!-- 地图 -->
+                    <div class="md:w-1/2 rounded-xl overflow-hidden shadow-lg h-96" data-aos="fade-right">
+                        <div class="w-full h-full bg-stoneBlue flex items-center justify-center">
+                            <div class="text-center text-white">
+                                <i class="fa fa-map-marker text-4xl mb-4"></i>
+                                <p class="text-xl font-bold">地图加载中...</p>
+                                <p class="mt-2">点击下方导航按钮查看位置</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 联系信息 -->
+                    <div class="md:w-1/2" data-aos="fade-left">
+                        <div class="bg-cream p-8 rounded-xl h-full">
+                            <h3 class="text-2xl font-bold mb-6">店铺信息</h3>
+                            
+                            <div class="space-y-6">
+                                <div class="flex items-start">
+                                    <div class="bg-mistGold rounded-full p-3 mr-4">
+                                        <i class="fa fa-map-marker text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold">地址</h4>
+                                        <p class="text-gray-600">北京市朝阳区建国路88号</p>
+                                        <button onclick="openMap()" class="text-mistGold hover:underline mt-1 text-sm flex items-center">
+                                            <i class="fa fa-location-arrow mr-1"></i> 导航到店
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="bg-mistGold rounded-full p-3 mr-4">
+                                        <i class="fa fa-clock-o text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold">营业时间</h4>
+                                        <p class="text-gray-600">周一至周五: 10:00 - 23:00</p>
+                                        <p class="text-gray-600">周六至周日: 09:00 - 00:00</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="bg-mistGold rounded-full p-3 mr-4">
+                                        <i class="fa fa-phone text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold">电话</h4>
+                                        <p class="text-gray-600">010-12345678</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="bg-mistGold rounded-full p-3 mr-4">
+                                        <i class="fa fa-weixin text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold">微信</h4>
+                                        <p class="text-gray-600">添加微信：cafe_bar_community</p>
+                                        <button onclick="openWechatModal()" class="text-mistGold hover:underline mt-1 text-sm flex items-center">
+                                            <i class="fa fa-qrcode mr-1"></i> 扫码添加
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="bg-mistGold rounded-full p-3 mr-4">
+                                        <i class="fa fa-car text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold">停车指引</h4>
+                                        <p class="text-gray-600">店铺前方有收费停车位，凭消费小票可享受2小时免费停车</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部 -->
+    <footer class="bg-warmBlack text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-8 md:mb-0">
+                    <h3 class="text-2xl font-bold mb-4">Go to Cafe 构图·日咖夜酒</h3>
+                    <p class="text-gray-400">一个城市里的小型社交空间</p>
+                </div>
+                
+                <div class="flex flex-col md:flex-row gap-8 mb-8 md:mb-0">
+                    <div>
+                        <h4 class="font-bold mb-4">地址</h4>
+                        <p class="text-gray-400">北京市朝阳区建国路88号</p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold mb-4">营业时间</h4>
+                        <p class="text-gray-400">周一至周五: 10:00 - 23:00</p>
+                        <p class="text-gray-400">周六至周日: 09:00 - 00:00</p>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col items-center md:items-end">
+                    <div class="flex space-x-4 mb-4">
+                        <a href="#" class="text-white hover:text-mistGold transition-colors">
+                            <i class="fa fa-weixin text-2xl"></i>
+                        </a>
+                        <a href="#" class="text-white hover:text-mistGold transition-colors">
+                            <i class="fa fa-weibo text-2xl"></i>
+                        </a>
+                        <a href="#" class="text-white hover:text-mistGold transition-colors">
+                            <i class="fa fa-instagram text-2xl"></i>
+                        </a>
+                    </div>
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/42d227ba7a2b43de8f5b3a85c5e76f90~tplv-a9rns2rl98-image.image?rcl=20251124120746DEC10534C28AE6C4E530&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766549302&x-signature=dwazRbznP9Gn%2BwqG%2BLrzptQ9ASo%3D" alt="微信二维码" class="w-32">
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500">
+                <p>&copy; 2025 日咖夜酒. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 初始化AOS动画库
+        document.addEventListener('DOMContentLoaded', function() {
+            AOS.init({
+                duration: 800,
+                easing: 'ease-in-out',
+                once: true
+            });
+            
+            // 导航栏滚动效果
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('bg-warmBlack', 'bg-opacity-90', 'shadow-lg');
+                    navbar.classList.remove('bg-transparent');
+                } else {
+                    navbar.classList.remove('bg-warmBlack', 'bg-opacity-90', 'shadow-lg');
+                    navbar.classList.add('bg-transparent');
+                }
+            });
+            
+            // 移动端菜单
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            mobileMenuButton.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                        
+                        // 关闭移动端菜单
+                        if (!mobileMenu.classList.contains('hidden')) {
+                            mobileMenu.classList.add('hidden');
+                        }
+                    }
+                });
+            });
+            
+            // 日夜切换滑块
+            const sliderContainer = document.getElementById('slider-container');
+            const sliderHandle = document.getElementById('slider-handle');
+            const slider = document.querySelector('.day-night-slider');
+            
+            let isDragging = false;
+            
+            const startDrag = () => {
+                isDragging = true;
+            };
+            
+            const stopDrag = () => {
+                isDragging = false;
+            };
+            
+            const drag = (e) => {
+                if (!isDragging) return;
+                
+                const sliderRect = slider.getBoundingClientRect();
+                const x = e.clientX - sliderRect.left;
+                const percent = x / sliderRect.width;
+                
+                if (percent >= 0.4 && percent <= 0.6) {
+                    sliderHandle.style.left = `${percent * 100}%`;
+                    sliderContainer.style.transform = `translateX(-${(percent - 0.5) * 200}%)`;
+                }
+            };
+            
+            sliderHandle.addEventListener('mousedown', startDrag);
+            window.addEventListener('mousemove', drag);
+            window.addEventListener('mouseup', stopDrag);
+            
+            // 点击切换日夜视图
+            slider.addEventListener('click', (e) => {
+                const sliderRect = slider.getBoundingClientRect();
+                const x = e.clientX - sliderRect.left;
+                const centerX = sliderRect.width / 2;
+                
+                if (x < centerX) {
+                    // 显示白天
+                    sliderHandle.style.left = '50%';
+                    sliderContainer.style.transform = 'translateX(0)';
+                } else {
+                    // 显示夜晚
+                    sliderHandle.style.left = '50%';
+                    sliderContainer.style.transform = 'translateX(-50%)';
+                }
+            });
+            
+            // 模态框
+            const wechatModal = document.getElementById('wechat-modal');
+            const mapModal = document.getElementById('map-modal');
+            const modalCloseButtons = document.querySelectorAll('.modal-close');
+            
+            window.openWechatModal = function() {
+                wechatModal.style.display = 'block';
+            };
+            
+            window.openMapModal = function() {
+                mapModal.style.display = 'block';
+            };
+            
+            window.closeAllModals = function() {
+                wechatModal.style.display = 'none';
+                mapModal.style.display = 'none';
+            };
+            
+            modalCloseButtons.forEach(button => {
+                button.addEventListener('click', closeAllModals);
+            });
+            
+            window.addEventListener('click', function(e) {
+                if (e.target === wechatModal || e.target === mapModal) {
+                    closeAllModals();
+                }
+            });
+            
+            // 导航到地图
+            window.openMap = function() {
+                openMapModal();
+            };
+            
+            // 打开不同的地图应用
+            window.openMapApp = function(mapType) {
+                const address = '北京市朝阳区建国路88号';
+                const name = 'Go to Cafe 构图·日咖夜酒';
+                let url = '';
+                
+                switch(mapType) {
+                    case 'amap':
+                        // 高德地图
+                        url = `https://ditu.amap.com/search?query=${encodeURIComponent(name + ' ' + address)}`;
+                        break;
+                    case 'baidu':
+                        // 百度地图
+                        url = `https://map.baidu.com/search/${encodeURIComponent(name + ' ' + address)}`;
+                        break;
+                    case 'tencent':
+                        // 腾讯地图
+                        url = `https://map.qq.com/search.html?keyword=${encodeURIComponent(name + ' ' + address)}`;
+                        break;
+                    default:
+                        url = `https://ditu.amap.com/search?query=${encodeURIComponent(name + ' ' + address)}`;
+                }
+                
+                window.open(url, '_blank');
+                closeAllModals();
+            };
+            
+            // 日夜模式切换
+            const toggleDayNight = document.createElement('button');
+            toggleDayNight.className = 'fixed top-20 right-6 z-50 bg-mistGold text-white p-3 rounded-full shadow-lg';
+            toggleDayNight.innerHTML = '<i class="fa fa-moon-o"></i>';
+            document.body.appendChild(toggleDayNight);
+            
+            let isNightMode = false;
+            
+            toggleDayNight.addEventListener('click', function() {
+                const heroImage = document.getElementById('hero-image');
+                
+                if (isNightMode) {
+                    // 切换到白天模式
+                    heroImage.src = 'https://p26-doubao-search-sign.byteimg.com/labis/image/54a2812d7bf50e440dfff985f22108d2~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=XhxEhaN7vQJkLmjCoNEnDfLEvqs%3D';
+                    toggleDayNight.innerHTML = '<i class="fa fa-moon-o"></i>';
+                } else {
+                    // 切换到夜晚模式
+                    heroImage.src = 'https://p11-doubao-search-sign.byteimg.com/ecom-shop-material/jpeg_m_d120ca7d7baf3a13ebf7d36a4ab45b1f_sx_521428_www800-800~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1779509281&x-signature=6PbnPQg2mu2ddLHdGXkqg2CJvJk%3D';
+                    toggleDayNight.innerHTML = '<i class="fa fa-sun-o"></i>';
+                }
+                
+                isNightMode = !isNightMode;
+            });
+        });
+    </script>
+</body>
+</html>
